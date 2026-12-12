@@ -17,6 +17,7 @@ class ReviewTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             asset.init(self.root)
             (self.root / "brief.md").write_text("静物の配置試験", encoding="utf-8")
+            asset.preflight(self.root, "general", "静物の陶器")
             (self.root / "delivery/pot.obj").write_text("v 0 0 0")
             (self.root / "evidence/test.log").write_text("test fixture")
             asset.snapshot(self.root)
@@ -85,6 +86,19 @@ class ReviewTests(unittest.TestCase):
             asset.init(self.root)
         with self.assertRaises(FileExistsError):
             asset.snapshot(self.root)
+
+    def test_legacy_score_is_reference_only(self):
+        self.data["version"] = 1
+        self.data.pop("production")
+        (self.root / "plan.json").unlink()
+        code, output = self.score()
+        self.assertEqual(code, 2)
+        self.assertNotIn("採用候補", output)
+
+    def test_missing_production_in_new_review(self):
+        self.data.pop("production")
+        with self.assertRaisesRegex(ValueError, "制作方式"):
+            self.score()
 
     def test_inspect(self):
         path = self.root / "test.glb"

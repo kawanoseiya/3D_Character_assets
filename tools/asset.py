@@ -6,16 +6,22 @@ import json
 from pathlib import Path
 import struct
 import sys
+from uuid import UUID
 
 
-VERSION = 1
+VERSION = 2
 GROUPS = {
     "A": "原案の再現", "B": "形状と質感", "C": "用途での挙動",
     "D": "編集と再利用", "E": "納品と実行",
 }
 IDS = [f"{group}{i}" for group in GROUPS for i in range(1, 5)]
+PARTS = ("head", "body")
+VIEWS = ("front", "left", "right", "back")
+STAGES = ("parts", "materials", "expressions", "rig", "physics", "assembly",
+          "optimization", "runtime")
 BRIEF = """# 制作記録
 
+- ユーザーが指定した方式・ツール・必須工程と、自分の仮定の区別
 - 対象・目的・実際の表示距離・納品形式
 - 原案・出典・利用条件・外部送信の範囲
 - 維持する特徴三つ・左右差・推測した箇所
@@ -39,7 +45,7 @@ def init(root):
     for name in ("source", "work", "delivery", "evidence"):
         (root / name).mkdir()
     (root / "brief.md").write_text(BRIEF, encoding="utf-8")
-    print(f"{root} を作成。brief.md を記入し、納品一式を delivery/ に置いてください。")
+    print(f"{root} を作成。brief.md を記入し、3D生成前に preflight を実行してください。")
 
 
 def inventory(path):
@@ -81,6 +87,118 @@ def digest(path):
     return result.hexdigest()
 
 
+def write_new(path, data):
+    with path.open("x", encoding="utf-8") as stream:
+        json.dump(data, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+
+
+def recorded_file(directory, relative):
+    require(isinstance(relative, str) and relative.strip() and not Path(relative).is_absolute(),
+            f"{directory.name}/ 内の相対パスを指定してください")
+    path = directory / relative
+    require(not directory.is_symlink() and not path.is_symlink()
+            and path.resolve().is_relative_to(directory.resolve())
+            and path.is_file() and path.stat().st_size > 0, f"証拠または原本が不正です {path}")
+    return digest(path)
+
+
+def check_image_header(path):
+    with path.open("rb") as stream:
+        header = stream.read(16)
+    kind = path.suffix.lower()
+    valid = (
+        (kind == ".png" and header.startswith(b"\x89PNG\r\n\x1a\n"))
+        or (kind in (".jpeg", ".jpg") and header.startswith(b"\xff\xd8\xff"))
+        or (kind == ".webp" and header[:4] == b"RIFF" and header[8:12] == b"WEBP")
+    )
+    require(valid, f"画像の形式と拡張子が一致しません {path}")
+
+
+def make_plan(root, workflow, scope):
+    require(workflow in ("integrated", "general") and isinstance(scope, str) and scope.strip(),
+            "--workflow と --scope に制作方式と適用理由を明記してください")
+    brief = (root / "brief.md").read_text(encoding="utf-8").strip()
+    require(brief not in ("", BRIEF.strip()), "brief.md に依頼と工程を記入してください")
+    plan = {"workflow": workflow, "scope": scope.strip(), "inputs": {}}
+    if workflow == "integrated":
+        source = root / "source"
+        for part in PARTS:
+            for view in VIEWS:
+                paths = [path for path in (source / part).glob(view + ".*")
+                         if path.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
+                require(len(paths) == 1, f"source/{part}/{view} の画像が1枚必要です")
+                relative = paths[0].relative_to(source).as_posix()
+                value = recorded_file(source, relative)
+                check_image_header(paths[0])
+                require(value not in plan["inputs"].values(), f"参照画像が重複しています {relative}")
+                plan["inputs"][relative] = value
+    return plan
+
+
+def preflight(root, workflow, scope):
+    plan = make_plan(root, workflow, scope)
+    path = root / "plan.json"
+    if path.exists():
+        require(json.loads(path.read_text(encoding="utf-8")) == plan,
+                "制作方式・適用理由・入力が着手時と異なります。新しい版で確認してください")
+    else:
+        require(not (root / "review.json").exists(), "採点済みの版に後付けできません")
+        require(not any(p.is_file() and p.name != ".DS_Store"
+                        for p in (root / "delivery").rglob("*")),
+                "納品物の作成後に preflight を後付けできません。新しい版で開始してください")
+        write_new(path, plan)
+    if workflow == "integrated" and not (root / "production.json").exists():
+        write_new(root / "production.json", {
+            "tripo": {part: {"task_id": "", "model_id": "", "file": ""} for part in PARTS},
+            "stages": {name: {"verified": False, "result": "", "evidence": ""} for name in STAGES},
+        })
+    print("制作方式", workflow, plan["scope"])
+    if workflow == "integrated":
+        print("参照画像8枚を確認。送信内容を照合し、頭部と身体を別々に生成してください。")
+
+
+def production_manifest(root):
+    path = root / "plan.json"
+    require(path.is_file(), "制作前の preflight 記録がありません")
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    require(plan == make_plan(root, plan["workflow"], plan["scope"]),
+            "着手時から参照画像が変更されています")
+    hashes = {"plan": digest(path)}
+    record = root / "production.json"
+    if plan["workflow"] == "general":
+        require(not record.exists(), "統合方式の実績を general に変更できません")
+        return hashes
+    require(record.is_file(), "production.json に統合方式の実績を記録してください")
+    data = json.loads(record.read_text(encoding="utf-8"))
+    hashes["production"] = digest(record)
+    tasks, models, files = set(), set(), set()
+    for part in PARTS:
+        item = data["tripo"][part]
+        for field, seen in (("task_id", tasks), ("model_id", models)):
+            value = item[field]
+            require(isinstance(value, str) and value.strip(), f"Tripo {part} の {field} が未記入です")
+            try:
+                value = UUID(value.strip())
+            except ValueError as exc:
+                raise ValueError(f"Tripo {part} の {field} は UUID が必要です") from exc
+            require(value.int and value not in (models if seen is tasks else tasks),
+                    f"Tripo {part} の {field} を生成結果と照合してください")
+            require(value not in seen, f"頭部と身体の {field} が同じです")
+            seen.add(value)
+        value = recorded_file(root / "work", item["file"])
+        require(value not in files, "頭部と身体の生成原本が同じです")
+        files.add(value)
+        hashes[part] = value
+    for stage in STAGES:
+        item = data["stages"][stage]
+        require(item.get("verified") is True, f"必須工程 {stage} が未確認です")
+        require(isinstance(item["result"], str) and item["result"].strip(),
+                f"必須工程 {stage} の結果が未記入です")
+        hashes[stage] = recorded_file(root / "evidence", item["evidence"])
+    return hashes
+
+
 def manifest(root):
     directory = root / "delivery"
     require(directory.is_dir() and not directory.is_symlink(), "delivery/ が必要です")
@@ -96,17 +214,15 @@ def manifest(root):
 
 def snapshot(root):
     brief = root / "brief.md"
-    require(brief.read_text(encoding="utf-8").strip() not in ("", BRIEF.strip()),
-            "brief.md に用途と試験条件を記入してください")
+    production = production_manifest(root)
     files = manifest(root)
     report = {
         "version": VERSION, "files": files, "brief_sha256": digest(brief),
+        "production": production,
         "blockers": [], "next": "",
         "items": {key: {"points": None, "reason": "", "evidence": ""} for key in IDS},
     }
-    with (root / "review.json").open("x", encoding="utf-8") as stream:
-        json.dump(report, stream, ensure_ascii=False, indent=2)
-        stream.write("\n")
+    write_new(root / "review.json", report)
     print(f"{root}/review.json を作成。採点理由と証拠を記録してください。")
 
 
@@ -121,7 +237,15 @@ def has_evidence(root, value):
 
 def evaluate(root):
     report = json.loads((root / "review.json").read_text(encoding="utf-8"))
-    require(report["version"] == VERSION, "採点基準の版が一致しません")
+    require(report["version"] in (1, VERSION), "採点基準の版が一致しません")
+    legacy = report["version"] == 1
+    if legacy:
+        require(not (root / "plan.json").exists(), "採点記録に制作方式の情報がありません")
+        print("旧版の参考記録。制作方式の検査は未実施です。")
+    else:
+        require("production" in report, "採点記録に制作方式の情報がありません")
+        require(report["production"] == production_manifest(root),
+                "制作方式・生成原本・工程の証拠が変更されています")
     require(report["files"] == manifest(root) and
             report["brief_sha256"] == digest(root / "brief.md"),
             "納品物または試験条件が変わりました。新しい版で再評価してください")
@@ -160,20 +284,24 @@ def evaluate(root):
     for reason in reasons:
         print("要対応", reason)
     print("次の改善", report["next"] or "未記入")
-    print("判定", "保留" if pending else "要改善" if reasons else "採用候補")
-    return 2 if pending else 1 if reasons else 0
+    print("判定", "保留" if pending or legacy else "要改善" if reasons else "採用候補")
+    return 2 if pending or legacy else 1 if reasons else 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "snapshot", "score", "inspect"])
+    parser.add_argument("action", choices=["init", "preflight", "snapshot", "score", "inspect"])
     parser.add_argument("path", type=Path, help="版のフォルダ。inspect は GLB / VRM ファイル")
+    parser.add_argument("--workflow", choices=["integrated", "general"])
+    parser.add_argument("--scope", help="依頼の範囲と制作方式の適用理由")
     args = parser.parse_args()
     try:
         if args.action == "inspect":
             print(json.dumps(inventory(args.path), indent=2))
         elif args.action == "init":
             init(args.path)
+        elif args.action == "preflight":
+            preflight(args.path, args.workflow, args.scope)
         elif args.action == "snapshot":
             snapshot(args.path)
         else:

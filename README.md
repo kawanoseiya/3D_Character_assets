@@ -1,6 +1,8 @@
 # 汎用3Dモデル制作
 
-人物、動物、メカ、家具、背景などを対象に、重要部品の試作から納品後の再検証までを同じ手順で進める。制作ツールは自由に選べる。ここに含まれるのは制作ルールと評価用のCLI。生成エンジンや外部キットの素材は含まない。
+人物、動物、メカ、家具、背景などを対象に、重要部品の試作から納品後の再検証までを扱う。ここに含まれるのは制作ルールと評価用のCLI。生成エンジンや外部キットの素材は含まない。
+
+**制作前に [制作方式の確認](docs/workflow.md) を読む。** Codex と Claude Code は人型キャラクターを初回から統合方式で制作する。頭部と身体をそれぞれ四方向の資料から Tripo で独立生成し、表情・揺れを含めて同じ版で検証する。ユーザーの指定を優先する。
 
 1. [汎用3Dモデル制作の考え方](docs/integrated-design.md) を読み、用途に応じて何を作り込み、どこを自由に変えられるようにするかを考える。
 2. [制作手順](docs/production.md) で資料、分割方法、出力条件を決める。
@@ -26,6 +28,12 @@ python3 tools/asset.py init assets/ceramic-pot/v001
 | delivery/ | 実際に使用するファイル一式。形式は任意 |
 | evidence/ | 比較画像、試験動画、計測ログ。納品物とは分ける |
 
+資料準備後、3D生成前に方式を記録する。陶器は静物なので general を使う。人型では上記のリンク先の integrated の例に従う。
+
+```sh
+python3 tools/asset.py preflight assets/ceramic-pot/v001 --workflow general --scope "静物の陶器。器の形状と絵柄を別々に編集"
+```
+
 制作したモデルを delivery/ に置く。GLB またはバイナリ形式の VRM なら構造の概要を確認できる。
 
 ```sh
@@ -35,7 +43,7 @@ python3 tools/asset.py snapshot assets/ceramic-pot/v001
 
 inspect の三角形数はメッシュ定義単位で、インスタンス数や画面での実描画量は含まない。モーフ数はプリミティブあたりの最大。形式の完全な検証や品質の自動判定は行わない。
 
-snapshot は納品一式と brief.md の SHA-256 を記録し、review.json を一度だけ作る。検査後、各項目に次のように記入する。evidence は evidence/ からの相対パス。未確認の points は null のままにする。
+snapshot は制作方式、納品一式、brief.md の SHA-256 を記録し、review.json を一度だけ作る。統合方式では生成原本・工程記録・工程の証拠も固定する。検査後、各項目に次のように記入する。evidence は evidence/ からの相対パス。未確認の points は null のままにする。
 
 ```json
 {
