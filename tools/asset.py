@@ -9,7 +9,12 @@ import sys
 from uuid import UUID
 
 
-VERSION = 2
+if __package__:
+    from . import humanoid
+else:
+    import humanoid
+
+VERSION = 4
 GROUPS = {
     "A": "原案の再現", "B": "形状と質感", "C": "用途での挙動",
     "D": "編集と再利用", "E": "納品と実行",
@@ -115,7 +120,15 @@ def check_image_header(path):
     require(valid, f"画像の形式と拡張子が一致しません {path}")
 
 
-def make_plan(root, workflow, scope):
+def prepare(root):
+    require((root / "brief.md").is_file() and not (root / "plan.json").exists(),
+            "init 後、preflight 前に実行してください")
+    for name in (*PARTS, "full"):
+        (root / "source" / name).mkdir(exist_ok=True)
+    write_new(root / "references.json", humanoid.checks(humanoid.REFERENCES))
+
+
+def make_plan(root, workflow, scope, version=VERSION):
     require(workflow in ("integrated", "general") and isinstance(scope, str) and scope.strip(),
             "--workflow と --scope に制作方式と適用理由を明記してください")
     brief = (root / "brief.md").read_text(encoding="utf-8").strip()
@@ -123,8 +136,9 @@ def make_plan(root, workflow, scope):
     plan = {"workflow": workflow, "scope": scope.strip(), "inputs": {}}
     if workflow == "integrated":
         source = root / "source"
-        for part in PARTS:
-            for view in VIEWS:
+        parts = PARTS if version < 3 else (*PARTS, "full")
+        for part in parts:
+            for view in (("front", "right", "back") if part == "full" else VIEWS):
                 paths = [path for path in (source / part).glob(view + ".*")
                          if path.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")]
                 require(len(paths) == 1, f"source/{part}/{view} の画像が1枚必要です")
@@ -133,6 +147,14 @@ def make_plan(root, workflow, scope):
                 check_image_header(paths[0])
                 require(value not in plan["inputs"].values(), f"参照画像が重複しています {relative}")
                 plan["inputs"][relative] = value
+        if version >= 3:
+            references = root / "references.json"
+            require(references.is_file(), "prepare で references.json を作り、資料を確認してください")
+            plan["references"] = digest(references)
+            plan["proof"] = humanoid.observations(root / "evidence",
+                json.loads(references.read_text(encoding="utf-8")),
+                humanoid.V3_REFERENCES if version == 3 else humanoid.REFERENCES, recorded_file)
+            plan["version"] = version
     return plan
 
 
@@ -150,23 +172,25 @@ def preflight(root, workflow, scope):
         write_new(path, plan)
     if workflow == "integrated" and not (root / "production.json").exists():
         write_new(root / "production.json", {
+            **humanoid.template(),
             "tripo": {part: {"task_id": "", "model_id": "", "file": ""} for part in PARTS},
             "stages": {name: {"verified": False, "result": "", "evidence": ""} for name in STAGES},
         })
     print("制作方式", workflow, plan["scope"])
     if workflow == "integrated":
-        print("参照画像8枚を確認。送信内容を照合し、頭部と身体を別々に生成してください。")
+        print("全身三面図と部位8枚を確認。全身を除外し、頭部4枚と身体4枚を別々に送信してください。")
 
 
-def production_manifest(root):
+def production_manifest(root, version=VERSION, checkpoint=None):
     path = root / "plan.json"
     require(path.is_file(), "制作前の preflight 記録がありません")
     plan = json.loads(path.read_text(encoding="utf-8"))
-    require(plan == make_plan(root, plan["workflow"], plan["scope"]),
+    require(plan == make_plan(root, plan["workflow"], plan["scope"], version),
             "着手時から参照画像が変更されています")
     hashes = {"plan": digest(path)}
     record = root / "production.json"
     if plan["workflow"] == "general":
+        require(not checkpoint, "check は統合方式専用です")
         require(not record.exists(), "統合方式の実績を general に変更できません")
         return hashes
     require(record.is_file(), "production.json に統合方式の実績を記録してください")
@@ -190,6 +214,38 @@ def production_manifest(root):
         require(value not in files, "頭部と身体の生成原本が同じです")
         files.add(value)
         hashes[part] = value
+    if version >= 3:
+        # Bind observations to their inputs. Later edits to other stages are expected.
+        proof = {"plan": hashes["plan"], "tripo": data["tripo"],
+                 "originals": {k: hashes[k] for k in PARTS}}
+        phases = (humanoid.V3_MESH, humanoid.V3_RIG) if version == 3 else (humanoid.MESH, humanoid.RIG)
+        for phase, names in zip(("mesh", "rig"), phases):
+            proof[phase] = data[phase]
+            proof[phase + "_files"] = humanoid.observations(
+                root / "evidence", data[phase], names, recorded_file)
+            if phase == "rig":
+                humanoid.validate_groups(data)
+                humanoid.validate_keys(data["expressions"])
+                proof.update(humanoid.validate_hand(root, data["hand_test"], recorded_file, data["expressions"]))
+                for field in ("components", "textures", "motion", "expressions", "hand_test"):
+                    proof[field] = data[field]
+            stamp = root / (phase + ".check.json")
+            if checkpoint == phase:
+                require(not (root / "review.json").exists(), "採点記録のある版は変更できません")
+                if not stamp.exists():
+                    require(not any(p.is_file() and p.name != ".DS_Store"
+                                    for p in (root / "delivery").rglob("*")),
+                            "納品後に検査を後付けできません")
+                    write_new(stamp, proof)
+            require(stamp.is_file() and not stamp.is_symlink() and
+                    json.loads(stamp.read_text(encoding="utf-8")) == proof,
+                    f"{phase} の事前検査が未実施、または検査後に内容が変わりました")
+            hashes[phase + "_check"] = digest(stamp)
+            if checkpoint == phase:
+                print(phase, "の検査記録を確認しました")
+                return hashes
+        hashes.update(humanoid.observations(root / "evidence", data["final"],
+                                            humanoid.V3_FINAL if version == 3 else humanoid.FINAL, recorded_file))
     for stage in STAGES:
         item = data["stages"][stage]
         require(item.get("verified") is True, f"必須工程 {stage} が未確認です")
@@ -237,15 +293,19 @@ def has_evidence(root, value):
 
 def evaluate(root):
     report = json.loads((root / "review.json").read_text(encoding="utf-8"))
-    require(report["version"] in (1, VERSION), "採点基準の版が一致しません")
+    require(report["version"] in (1, 2, 3, VERSION), "採点基準の版が一致しません")
     legacy = report["version"] == 1
     if legacy:
         require(not (root / "plan.json").exists(), "採点記録に制作方式の情報がありません")
         print("旧版の参考記録。制作方式の検査は未実施です。")
     else:
         require("production" in report, "採点記録に制作方式の情報がありません")
-        require(report["production"] == production_manifest(root),
+        require(report["production"] == production_manifest(root, report["version"]),
                 "制作方式・生成原本・工程の証拠が変更されています")
+    if report["version"] in (2, 3):
+        legacy = json.loads((root / "plan.json").read_text(encoding="utf-8"))["workflow"] == "integrated"
+        if legacy:
+            print(f"旧基準 v{report['version']} の記録。人型の追加検査は未実施です。")
     require(report["files"] == manifest(root) and
             report["brief_sha256"] == digest(root / "brief.md"),
             "納品物または試験条件が変わりました。新しい版で再評価してください")
@@ -290,16 +350,22 @@ def evaluate(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "preflight", "snapshot", "score", "inspect"])
+    parser.add_argument("action", choices=["init", "prepare", "check", "preflight", "snapshot", "score", "inspect"])
     parser.add_argument("path", type=Path, help="版のフォルダ。inspect は GLB / VRM ファイル")
     parser.add_argument("--workflow", choices=["integrated", "general"])
     parser.add_argument("--scope", help="依頼の範囲と制作方式の適用理由")
+    parser.add_argument("--stage", choices=["mesh", "rig"])
     args = parser.parse_args()
     try:
         if args.action == "inspect":
             print(json.dumps(inventory(args.path), indent=2))
         elif args.action == "init":
             init(args.path)
+        elif args.action == "prepare":
+            prepare(args.path)
+        elif args.action == "check":
+            require(args.stage, "--stage mesh または rig が必要です")
+            production_manifest(args.path, checkpoint=args.stage)
         elif args.action == "preflight":
             preflight(args.path, args.workflow, args.scope)
         elif args.action == "snapshot":

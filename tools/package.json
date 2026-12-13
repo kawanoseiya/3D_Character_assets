@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "engines": {"node": ">=22.13.0"},
+  "dependencies": {"three": "0.187.0"}
+}

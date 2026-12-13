@@ -1,0 +1,118 @@
+{
+  "version": 4,
+  "files": {
+    "THREE-LICENSE.txt": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "heroine.glb": "d28c9fa5548a114b30331fda459427050d6d80e9a62c4df76dfb8857e52f849c",
+    "index.html": "51bc6f1ed35e905cff7b2f17ad7becc3139b79e3061b6444861544c5cdb4f258"
+  },
+  "brief_sha256": "4f73d3c7844c51350ee68f63fc5fbe1c728f08be7164b2dab12a0f1d066fa66b",
+  "production": {
+    "plan": "8f2cbad6dfb50cda2d9469d92820851d3511030b9fe3f70e5db426f7688981fc"
+  },
+  "blockers": [
+    "初回表示が比較時5.55秒で5秒を超過。"
+  ],
+  "next": "初回表示のばらつきを抑え、5秒以内を複数回の起動で再確認する。",
+  "items": {
+    "A1": {
+      "points": 4,
+      "evidence": "compare.png",
+      "reason": "主要な輪郭は原案に沿うが肩幅や裾の広がりに差。"
+    },
+    "A2": {
+      "points": 5,
+      "evidence": "compare.png",
+      "reason": "帽子のカード、ハート飾り、左右の巻き髪を原案と照合し保持。"
+    },
+    "A3": {
+      "points": 4,
+      "evidence": "shape.png",
+      "reason": "側面、背面で首と胴の輪郭を維持。肩の接合がやや硬い。"
+    },
+    "A4": {
+      "points": 4,
+      "evidence": "overlap.png",
+      "reason": "左右とも片目だけを閉じて目元が読める。笑顔時の頬の変化には余地がある。"
+    },
+    "B1": {
+      "points": 3,
+      "evidence": "shape.png",
+      "reason": "腕を上げると肩の境界が目立つ。元衣装に一体化した肌が残る。"
+    },
+    "B2": {
+      "points": 4,
+      "evidence": "kick.png",
+      "reason": "斜光でも輪郭を保持。顎下に陰影の差が残る。"
+    },
+    "B3": {
+      "points": 4,
+      "evidence": "faces.png",
+      "reason": "まつ毛の中央に連続した太さがある。目尻と下まぶたに角が残る。"
+    },
+    "B4": {
+      "points": 4,
+      "evidence": "looks.png",
+      "reason": "5着の配色は区別できる。外衣と水着で質感の密度差あり。"
+    },
+    "C1": {
+      "points": 4,
+      "evidence": "foundation.json",
+      "reason": "断面と膝の位置はv007を保持。上腕は下地と別断面。"
+    },
+    "C2": {
+      "points": 4,
+      "evidence": "movement.png",
+      "reason": "手と肩の動作と歩行は維持。腕の境目がやや硬い。"
+    },
+    "C3": {
+      "points": 3,
+      "evidence": "swim-Kick.png",
+      "reason": "膝上げで股関節の付け根の陰影が不自然になる。"
+    },
+    "C4": {
+      "points": 5,
+      "evidence": "winks.json",
+      "reason": "左右指定と周期まばたきの重なりを個別検証。反対の目が開いたまま斜めの視線にも追従し、衣装の復帰はstate.jsonで差0画素。"
+    },
+    "D1": {
+      "points": 4,
+      "evidence": "qa.json",
+      "reason": "63本の骨と部品を追跡できるが、下地は別管理。"
+    },
+    "D2": {
+      "points": 3,
+      "evidence": "looks.png",
+      "reason": "衣装の色柄変更が可能。上衣の肌・下着の独立編集に制約あり。"
+    },
+    "D3": {
+      "points": 5,
+      "evidence": "state.json",
+      "reason": "同一時刻で5着を切り替えて復帰。画像差なし、髪・表情・裾を保持。"
+    },
+    "D4": {
+      "points": 5,
+      "evidence": "verify.json",
+      "reason": "再出力したGLBとHTMLのバイト一致を確認。"
+    },
+    "E1": {
+      "points": 5,
+      "evidence": "browser.json",
+      "reason": "Chromeで2回とも描画し全動作を読み込み。速度はE3で評価。"
+    },
+    "E2": {
+      "points": 4,
+      "evidence": "display.json",
+      "reason": "23動作と表情、手を表示。視線制御や衣装切替はHTML専用。"
+    },
+    "E3": {
+      "points": 3,
+      "evidence": "matched.json",
+      "reason": "元衣装と水着で59fps以上。初回は全操作時4.38秒、比較時5.55秒で目標を超えた回がある。"
+    },
+    "E4": {
+      "points": 4,
+      "evidence": "verify.json",
+      "reason": "前版の体型・原画素材・動作を保持。限界姿勢や全時刻での見た目の一致までは未確認。"
+    }
+  }
+}

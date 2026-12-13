@@ -1,0 +1,224 @@
+Lounge {
+  low: [ -0.001, -0.001 ],
+  lt: [ 0.081, 0.081 ],
+  rt: [ -0.001, -0.001 ],
+  Curls: [ -0.003, 0.013 ],
+  Skirt: [ 0.002, 0.002 ],
+  Sleeves: [ 0.004, 0.005 ],
+  Gloves: [ 0.116, 0.116 ],
+  Legs: [ 0.019, 0.019 ],
+  Bodice: [ 0.107, 0.107 ]
+}
+Prone {
+  low: [ 0.334, 0.367 ],
+  lt: [ 0.334, 0.367 ],
+  rt: [ 0.384, 0.399 ],
+  Curls: [ 0.055, 0.067 ],
+  Skirt: [ 0.002, 0.002 ],
+  Sleeves: [ 0.006, 0.006 ],
+  Gloves: [ 0.03, 0.032 ],
+  Legs: [ 0.001, 0.002 ],
+  Bodice: [ 0.072, 0.072 ]
+}
+Stretch {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.024, 0.066 ]
+}
+Frame {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.033, 0.043 ]
+}
+Invite {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.03, 0.044 ]
+}
+Relax {
+  low: [ -0, 0 ],
+  lt: [ 0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.017, 0.052 ]
+}
+Sweep {
+  low: [ -0, 0 ],
+  lt: [ 0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.007, 0.025 ]
+}
+Chin {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.003, 0.025 ]
+}
+Shoulder {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 739, 916 ],
+  peak: [ 0.174, 0.2 ],
+  minGap: [ -0.2, -0.174 ]
+}
+Cross {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.019, 0.051 ]
+}
+Runway {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.024, 0.046 ]
+}
+Heart {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.03, 0.044 ]
+}
+Wave {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.021, 0.033 ]
+}
+Peace {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.026, 0.041 ]
+}
+Kiss {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.03, 0.047 ]
+}
+Hip {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.026, 0.057 ]
+}
+Hat {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.007, 0.038 ]
+}
+Turn {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0 ],
+  cross: [ 126, 409 ],
+  peak: [ 0.038, 0.061 ],
+  minGap: [ -0.061, -0.038 ]
+}
+Idle {
+  low: [ 0, 0 ],
+  lt: [ 0, 0 ],
+  rt: [ 0, 0 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.038, 0.059 ]
+}
+Walk {
+  low: [ -0, 0 ],
+  lt: [ -0, 0.066 ],
+  rt: [ -0, 0.065 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.042, 0.053 ]
+}
+Run {
+  low: [ -0, 0.043 ],
+  lt: [ -0, 0.19 ],
+  rt: [ -0, 0.191 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.005, 0.045 ]
+}
+Kick {
+  low: [ -0, 0 ],
+  lt: [ -0, 0 ],
+  rt: [ -0, 0.616 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.029, 0.058 ]
+}
+Stop {
+  low: [ 0, 0.026 ],
+  lt: [ 0, 0.19 ],
+  rt: [ 0, 0.072 ],
+  cross: [ 0, 0 ],
+  peak: [ 0, 0 ],
+  minGap: [ 0.015, 0.052 ]
+}
+{
+  sha256: 'd28c9fa5548a114b30331fda459427050d6d80e9a62c4df76dfb8857e52f849c',
+  triangles: 104059,
+  maxWeights: 4,
+  weightError: 1.4028046280145645e-7,
+  minimum: 0,
+  maximum: 1.799560785293579,
+  bones: 63,
+  shapes: [
+    'Breath.R0', 'Breath.R1',
+    'Breath.R2', 'Breath.L0',
+    'Breath.L1', 'Breath.L2',
+    'Blink.R',   'Blink.L',
+    'Smile',     'JawOpen',
+    'Joy.L',     'Joy.R',
+    'Flex.R',    'LookLeft',
+    'LookRight', 'LookUp',
+    'LookDown',  'BrowUp',
+    'Flex.L'
+  ],
+  textures: [ [ [Array], [Array] ], [ [Array], [Array] ] ],
+  uvAndTopologyPreserved: true,
+  editedParts: [
+    'Face',
+    'Iris',
+    'Lashes_Brows',
+    'Mouth',
+    'Tongue',
+    'Lid.L',
+    'Lid.R',
+    'Gloves'
+  ],
+  clips: undefined
+}

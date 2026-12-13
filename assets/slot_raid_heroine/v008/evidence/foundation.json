@@ -1,0 +1,71 @@
+{
+  "rows": [
+    {
+      "requested": 4,
+      "source": 4,
+      "fitted": 0,
+      "width": 0.2510877549648285,
+      "count": 352
+    },
+    {
+      "requested": 78,
+      "source": 79.66666666666666,
+      "fitted": 0.12511253356933594,
+      "width": 0.28949087858200073,
+      "count": 352
+    },
+    {
+      "requested": 265,
+      "source": 264,
+      "fitted": 0.4988170266151428,
+      "width": 0.26557913422584534,
+      "count": 352
+    },
+    {
+      "requested": 425,
+      "source": 425,
+      "fitted": 0.8492550164663873,
+      "width": 0.30741002528291,
+      "count": 366
+    },
+    {
+      "requested": 481,
+      "source": 480.2,
+      "fitted": 0.94052654504776,
+      "width": 0.3093438446521759,
+      "count": 264
+    },
+    {
+      "requested": 570,
+      "source": 571,
+      "fitted": 1.0906615257263184,
+      "width": 0.17229478061199188,
+      "count": 264
+    },
+    {
+      "requested": 667,
+      "source": 666,
+      "fitted": 1.2477412223815918,
+      "width": 0.2540053427219391,
+      "count": 264
+    },
+    {
+      "requested": 720,
+      "source": 720.25,
+      "fitted": 1.3374419212341309,
+      "width": 0.24184179306030273,
+      "count": 264
+    },
+    {
+      "requested": 770,
+      "source": 771,
+      "fitted": 1.4213554859161377,
+      "width": 0.06532613933086395,
+      "count": 264
+    }
+  ],
+  "vertices": 45088,
+  "triangles": 76760,
+  "lined": 30206,
+  "sha256": "a1fb78959f8aaa45190efb46cbf39f557c90480611a685dc19f876fa308ef5ed"
+}

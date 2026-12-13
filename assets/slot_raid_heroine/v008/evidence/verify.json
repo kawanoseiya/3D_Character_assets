@@ -1,0 +1,13 @@
+{
+  "neutralPose": true,
+  "blink": true,
+  "digest": "d28c9fa5548a114b30331fda459427050d6d80e9a62c4df76dfb8857e52f849c",
+  "glbEmbedded": true,
+  "v007RestAndMotionPreserved": true,
+  "rebuild": true,
+  "bodyEmbedded": true,
+  "htmlRebuild": true,
+  "originalTextures": true,
+  "changedPixelsAbove420": 6067,
+  "changedPixelsBelow420": 5044
+}

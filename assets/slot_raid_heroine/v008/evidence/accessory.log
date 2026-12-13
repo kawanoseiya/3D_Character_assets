@@ -1,0 +1,25 @@
+{
+  noGem: { x: 434, y: 379, X: 450, Y: 393, num: 170 },
+  teal: { x: 436, y: 381, X: 448, Y: 391, num: 87 }
+}
+[
+  [ 'opening', 0 ],     [ 'live-neutral', 0 ],  [ 'live-blink', 0 ],
+  [ 'live-glance', 0 ], [ 'live-reply', 0 ],    [ 'live-rest', 0 ],
+  [ 'shape-front', 0 ], [ 'shape-side', 0 ],    [ 'shape-back', 0 ],
+  [ 'reach', 0 ],       [ 'hip-shape', 0 ],     [ 'face-soft', 0 ],
+  [ 'face-smile', 0 ],  [ 'face-beam', 0 ],     [ 'face-R', 0 ],
+  [ 'outfit-0', 0 ],    [ 'outfit-4', 0 ],      [ 'outfit-1', 0 ],
+  [ 'outfit-2', 0 ],    [ 'outfit-3', 0 ],      [ 'return', 0 ],
+  [ 'swim-Peace', 0 ],  [ 'swim-Shoulder', 0 ], [ 'swim-Walk', 0 ],
+  [ 'swim-Lounge', 0 ], [ 'swim-Kick', 0 ],     [ 'chin', 0 ],
+  [ 'sweep', 0 ],       [ 'peace', 0 ],         [ 'frame', 0 ],
+  [ 'invite', 0 ],      [ 'stretch', 0 ],       [ 'kiss', 0 ],
+  [ 'wave', 0 ],        [ 'shoulder', 0 ],      [ 'relax', 0 ],
+  [ 'heart', 0 ],       [ 'cross', 0 ],         [ 'runway', 0 ],
+  [ 'custom', 0 ],      [ 'lounge', 0 ],        [ 'prone', 0 ],
+  [ 'full', 0 ],        [ 'compare', 0 ],       [ 'hat', 0 ],
+  [ 'hip', 0 ],         [ 'turn', 0 ],          [ 'walk', 0 ],
+  [ 'glance', 0 ],      [ 'wink', 0 ],          [ 'combo', 0 ],
+  [ 'rigid', 0 ],       [ 'kick', 0 ],          [ 'brake', 0 ],
+  [ 'settled', 0 ],     [ 'noGem', 0 ],         [ 'teal', 0 ]
+]

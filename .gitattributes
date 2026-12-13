@@ -1,0 +1,2 @@
+# Keep standalone viewers with embedded model data byte-identical to their review hashes.
+assets/slot_raid_heroine/v*/delivery/index.html -text -diff

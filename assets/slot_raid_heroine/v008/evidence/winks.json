@@ -1,0 +1,134 @@
+{
+  "v006": {
+    "R": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 0.299995,
+      "mode": "R"
+    },
+    "L": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 0.299995,
+      "mode": "L"
+    },
+    "R-blink": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 1.5119748000000002,
+      "mode": "R"
+    },
+    "L-blink": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 1.5119748000000002,
+      "mode": "L"
+    },
+    "R-turn": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 2.099965,
+      "mode": "R"
+    },
+    "L-turn": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 2.099965,
+      "mode": "L"
+    }
+  },
+  "v007": {
+    "R": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 0.299995,
+      "mode": "R"
+    },
+    "L": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 0.299995,
+      "mode": "L"
+    },
+    "R-blink": {
+      "closed": 1,
+      "other": 1,
+      "gaze": 0,
+      "at": 1.5119748000000002,
+      "mode": "R"
+    },
+    "L-blink": {
+      "closed": 1,
+      "other": 1,
+      "gaze": 0,
+      "at": 1.5119748000000002,
+      "mode": "L"
+    },
+    "R-turn": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 2.099965,
+      "mode": "R"
+    },
+    "L-turn": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0,
+      "at": 2.099965,
+      "mode": "L"
+    }
+  },
+  "v008": {
+    "R": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0.02429748939058326,
+      "at": 0.299995,
+      "mode": "R"
+    },
+    "L": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0.02429748939058326,
+      "at": 0.299995,
+      "mode": "L"
+    },
+    "R-blink": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0.33613584592592594,
+      "at": 1.5119748000000002,
+      "mode": "R"
+    },
+    "L-blink": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0.33613584592592594,
+      "at": 1.5119748000000002,
+      "mode": "L"
+    },
+    "R-turn": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0.312809997577962,
+      "at": 2.099965,
+      "mode": "R"
+    },
+    "L-turn": {
+      "closed": 1,
+      "other": 0,
+      "gaze": 0.9,
+      "at": 2.099965,
+      "mode": "L"
+    }
+  }
+}

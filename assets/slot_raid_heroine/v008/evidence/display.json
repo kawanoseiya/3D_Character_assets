@@ -1,0 +1,39 @@
+{
+  "changedPixels": [
+    2429,
+    1760
+  ],
+  "shown": [
+    "Idle",
+    "Stretch",
+    "Hip",
+    "Peace",
+    "Shoulder",
+    "Walk",
+    "Lounge",
+    "Kick",
+    "Chin",
+    "Sweep",
+    "Frame",
+    "Invite",
+    "Kiss",
+    "Wave",
+    "Relax",
+    "Heart",
+    "Cross",
+    "Runway",
+    "Prone",
+    "Hat",
+    "Turn",
+    "Run",
+    "Stop"
+  ],
+  "sameGLB": true,
+  "bytes": [
+    15034540,
+    16801954
+  ],
+  "fps": 60.194629301167915,
+  "ms": 4383.399999976158,
+  "triangles": 104059
+}

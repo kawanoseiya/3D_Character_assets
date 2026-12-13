@@ -1,6 +1,12 @@
 # 汎用3Dモデル制作
 
-人物、動物、メカ、家具、背景などを対象に、重要部品の試作から納品後の再検証までを扱う。ここに含まれるのは制作ルールと評価用のCLI。生成エンジンや外部キットの素材は含まない。
+人物、動物、メカ、家具、背景などを対象に、重要部品の試作から納品後の再検証までを扱う。制作ルール、評価用のCLI、制作したモデルと検査記録を収録する。
+
+## SlotRaid ヒロイン v008
+
+- **モデル本体**　[heroine.glb をダウンロード](https://github.com/kawanoseiya/3D_Character_assets/raw/refs/heads/main/assets/slot_raid_heroine/v008/delivery/heroine.glb)して、Blender の「ファイル → インポート → glTF 2.0」で開く。テクスチャ、骨格、23動作を内蔵。
+- **着替えと表情**　[ビューアの index.html](assets/slot_raid_heroine/v008/delivery/index.html) を GitHub の「Download raw file」で保存して Chrome で開く。モデルを埋め込んでいるので HTML 単体で動く。衣装切替と自動の視線・まばたき制御はビューアの機能。
+- [納品フォルダ](assets/slot_raid_heroine/v008/delivery/) · [ウィンクの比較](assets/slot_raid_heroine/v008/evidence/overlap.png) · [評価記録](assets/slot_raid_heroine/v008/review.json) · [再検査手順](assets/slot_raid_heroine/v008/work/README.md)
 
 **制作前に [制作方式の確認](docs/workflow.md) を読む。** Codex と Claude Code は人型キャラクターを初回から統合方式で制作する。頭部と身体をそれぞれ四方向の資料から Tripo で独立生成し、表情・揺れを含めて同じ版で検証する。ユーザーの指定を優先する。
 
@@ -11,9 +17,13 @@
 
 [方式の比較と目標値](docs/comparison.md) は設計の参考。個々のモデルは実際に確認した結果で採点する。
 
+## 人型を制作する場合
+
+[人型の工程別検査](docs/humanoid.md) に従う。頭・体各4枚と比率照合用の全身三面図を用意する。形状は材質を作る前に、左右の指・26表情・揺れは動作を増やす前に検査する。既定は2K。検査用GLBの解析には Node.js 22.13 以上と Three.js が必要。制作キットは不要。
+
 ## 新しいモデルを作る例
 
-Python 3.9 以上、外部パッケージ不要。リポジトリ直下で実行する。
+採点CLIは Python 3.9 以上、外部パッケージ不要。リポジトリ直下で実行する。
 
 ```sh
 python3 tools/asset.py init assets/ceramic-pot/v001
@@ -55,7 +65,7 @@ snapshot は制作方式、納品一式、brief.md の SHA-256 を記録し、re
 }
 ```
 
-重大な問題は blockers 配列、次の改善点は next に記入する。証拠は実際に開いて確認する。CLI はパスとファイルの存在・空でないことだけを確認する。
+重大な問題は blockers 配列、次の改善点は next に記入する。証拠は実際に開いて確認する。採点項目の証拠はパス、存在、空でないことを確認する。統合方式の事前検査では入力と証拠のハッシュ、検査ログの数値や部品の対応も照合する。
 
 ```sh
 python3 tools/asset.py score assets/ceramic-pot/v001
@@ -68,3 +78,5 @@ python3 tools/asset.py score assets/ceramic-pot/v001
 ```sh
 python3 -m unittest discover -s tests
 ```
+
+人型の変形ツールは `npm ci --prefix tools --ignore-scripts` の後に `node tests/hand.cjs` でも検査する。
