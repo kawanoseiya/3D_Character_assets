@@ -1,0 +1,8 @@
+{
+  "mesh": "Boots",
+  "hz": 60,
+  "thresholdMM": 3,
+  "bandMM": 30,
+  "groundMM": 0,
+  "clips": {"Walk": 0.9959183673469387, "Run": 2.5694444444444446}
+}
