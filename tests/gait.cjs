@@ -52,6 +52,22 @@ async function check(){
     }
     assert.deepEqual(summarize(rows,clip.duration),clip)
   }
+  // v008 Run has 131 evenly spaced keys. Check the same poses and the
+  // intervening half steps separately; only the latter expose the dip.
+  const run=result.frames.Run
+  const dense=(await inspect(glb,{...cfg,hz:120,clips:{Run:cfg.clips.Run}})).frames.Run
+  assert.equal(run.length,131)
+  assert.equal(dense.length,2*run.length-1)
+  for(const [i,row] of run.entries()){
+    near(dense[2*i].time,row.time)
+    if(i) near(dense[2*i-1].time,(run[i-1].time+row.time)/2)
+    for(const side of ['L','R']) near(dense[2*i][side].heightMM,row[side].heightMM)
+  }
+  for(const side of ['L','R']){
+    assert(Math.abs(result.clips.Run[side].minHeightMM)<0.001)
+    const low=Math.min(...dense.map(row=>row[side].heightMM))
+    assert(low < -0.6 && low > -0.65)
+  }
   await assert.rejects(inspect(glb,{...cfg,mesh:'no-such-mesh'}))
   await assert.rejects(inspect(glb,{...cfg,clips:{unknown:0}}))
   await assert.rejects(inspect(glb,{...cfg,hz:0}))
